@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Words Match</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Nunito', sans-serif;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 193, 7, 0.4); }
+      50% { box-shadow: 0 0 40px rgba(255, 193, 7, 0.8); }
+    }
+    
+    @keyframes celebrate {
+      0% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.2) rotate(-5deg); }
+      50% { transform: scale(1.1) rotate(5deg); }
+      75% { transform: scale(1.15) rotate(-3deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    
+    @keyframes confetti-fall {
+      0% { transform: translateY(-100%) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100%) rotate(720deg); opacity: 0; }
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes bounce-in {
+      0% { transform: scale(0); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    
+    @keyframes draw-line {
+      from { stroke-dashoffset: 1000; }
+      to { stroke-dashoffset: 0; }
+    }
+    
+    @keyframes pulse-ring {
+      0% { transform: scale(0.8); opacity: 1; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+    
+    @keyframes flip {
+      0% { transform: rotateY(0) scale(1); }
+      50% { transform: rotateY(180deg) scale(1.1); }
+      100% { transform: rotateY(360deg) scale(1); }
+    }
+    
+    @keyframes point-popup {
+      0% { transform: translateY(0) scale(0); opacity: 1; }
+      50% { transform: translateY(-30px) scale(1.2); opacity: 1; }
+      100% { transform: translateY(-60px) scale(0.8); opacity: 0; }
+    }
+    
+    @keyframes match-zoom {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+    
+    @keyframes sparkle-burst {
+      0% { 
+        transform: translate(-50%, -50%) scale(0) rotate(0deg);
+        opacity: 1;
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.5) rotate(180deg);
+        opacity: 1;
+      }
+      100% { 
+        transform: translate(-50%, -50%) scale(0.5) rotate(360deg);
+        opacity: 0;
+      }
+    }
+    
+    @keyframes particle-burst {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--x), var(--y)) scale(0);
+        opacity: 0;
+      }
+    }
+    
+    @keyframes check-mark {
+      0% {
+        stroke-dashoffset: 100;
+        opacity: 0;
+      }
+      50% {
+        opacity: 1;
+      }
+      100% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+      }
+    }
+    
+    @keyframes glow-pulse {
+      0%, 100% {
+        box-shadow: 0 0 20px rgba(56, 239, 125, 0.6), 0 0 40px rgba(56, 239, 125, 0.3);
+      }
+      50% {
+        box-shadow: 0 0 30px rgba(56, 239, 125, 0.8), 0 0 60px rgba(56, 239, 125, 0.5);
+      }
+    }
+    
+    .match-zoom {
+      animation: match-zoom 0.6s ease-out;
+    }
+    
+    .glow-pulse {
+      animation: glow-pulse 1.5s ease-in-out infinite;
+    }
+    
+    .float-animation {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .pulse-glow {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    
+    .celebrate {
+      animation: celebrate 0.6s ease-in-out;
+    }
+    
+    .shake {
+      animation: shake 0.4s ease-in-out;
+    }
+    
+    .slide-in {
+      animation: slideIn 0.4s ease-out forwards;
+    }
+    
+    .bounce-in {
+      animation: bounce-in 0.4s ease-out;
+    }
+    
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      animation: confetti-fall 3s linear forwards;
+      pointer-events: none;
+      z-index: 1000;
+    }
+    
+    .card-term {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .card-term:hover:not(.matched):not(.disabled) {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+    
+    .card-term.selected {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      transform: scale(1.05);
+      box-shadow: 0 10px 30px rgba(245, 87, 108, 0.5);
+    }
+    
+    .card-definition {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .card-definition:hover:not(.matched):not(.disabled) {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(79, 172, 254, 0.4);
+    }
+    
+    .card-definition.selected {
+      background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+      transform: scale(1.05);
+      box-shadow: 0 10px 30px rgba(67, 233, 123, 0.5);
+    }
+    
+    .matched {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%) !important;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+    
+    .wrong {
+      animation: shake 0.4s ease-in-out;
+      background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%) !important;
+    }
+    
+    .disabled {
+      pointer-events: none;
+      opacity: 0.6;
+    }
+    
+    .flip {
+      animation: flip 0.6s ease-in-out;
+    }
+    
+    .bg-pattern {
+      background-color: #fef3c7;
+      background-image: 
+        radial-gradient(circle at 20% 80%, rgba(251, 191, 36, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(147, 197, 253, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(167, 243, 208, 0.3) 0%, transparent 40%),
+        radial-gradient(circle at 60% 70%, rgba(253, 186, 186, 0.3) 0%, transparent 40%);
+    }
+    
+    .hint-bubble {
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-secondary {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+    }
+    
+    .btn-success {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-success:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(17, 153, 142, 0.4);
+    }
+    
+    .player-card {
+      transition: all 0.3s ease;
+    }
+    
+    .player-card.active {
+      transform: scale(1.05);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+    
+    .star {
+      color: #fbbf24;
+      text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-pattern overflow-auto">
+  <div id="app" class="min-h-full w-full"><!-- Home Screen -->
+   <div id="home-screen" class="min-h-full flex flex-col items-center justify-center p-6">
+    <div class="text-center mb-8 slide-in">
+     <div class="text-6xl mb-4 float-animation mt-10">
+      ✨
+     </div>
+     <h1 id="main-title" class="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-pink-500 to-orange-400 mb-2">Words Match</h1>
+     <p id="main-subtitle" class="text-lg md:text-xl text-gray-600 font-semibold">Cocokkan kata dengan definisinya, lalu jadilah juara yang sebenarnya!</p>
+     </div>
+    <div class="flex flex-col gap-4 w-full max-w-xs slide-in" style="animation-delay: 0.2s;"><button onclick="showPlayerSetup('single')" class="btn-primary text-white font-bold py-4 px-8 rounded-2xl text-lg shadow-lg flex items-center justify-center gap-3"> <span class="text-2xl">👤</span> <span>Tunggal</span> </button> <button onclick="showPlayerSetup('versus')" class="btn-secondary text-white font-bold py-4 px-8 rounded-2xl text-lg shadow-lg flex items-center justify-center gap-3"> <span class="text-2xl">👥</span> <span>Tanding</span> </button> <button onclick="showImportMenu()" class="btn-success text-white font-bold py-4 px-8 rounded-2xl text-lg shadow-lg flex items-center justify-center gap-3"> <span class="text-2xl">📥</span> <span>Impor Soal</span> </button>
+    </div>
+    <div class="mt-8 text-center slide-in" style="animation-delay: 0.4s;">
+     <p class="text-sm text-gray-500 font-medium">Dibuat oleh:<br><b>Dede Ardi Hikmatulloh, S.Th.I</b></p>
+     <p class="text-xs text-gray-400 mt-1">© 2025 Portal PAI Dasar</p>
+    </div>
+   </div><!-- Player Setup Screen -->
+   <div id="player-setup" class="min-h-full flex flex-col items-center justify-center p-6 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-md slide-in">
+     <div class="text-center mb-6">
+      <div class="text-5xl mb-3" id="setup-icon">
+       👤
+      </div>
+      <h2 class="text-2xl font-bold text-gray-800" id="setup-title">Masukkan Nama Pemain</h2>
+     </div>
+     <div id="player-inputs" class="space-y-4">
+      <div><label for="player1-name" class="block text-sm font-semibold text-gray-600 mb-2">Nama Pemain 1</label> <input type="text" id="player1-name" placeholder="Ketik namamu di sini..." class="w-full px-4 py-3 rounded-xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none text-lg font-medium">
+      </div>
+      <div id="player2-input" class="hidden"><label for="player2-name" class="block text-sm font-semibold text-gray-600 mb-2">Nama Pemain 2</label> <input type="text" id="player2-name" placeholder="Ketik namamu di sini..." class="w-full px-4 py-3 rounded-xl border-2 border-pink-200 focus:border-pink-500 focus:outline-none text-lg font-medium">
+      </div>
+     </div>
+     <div class="flex gap-3 mt-6"><button onclick="goHome()" class="flex-1 bg-gray-200 text-gray-700 font-bold py-3 px-6 rounded-xl hover:bg-gray-300 transition-all">Kembali</button> <button onclick="startGame()" class="flex-1 btn-primary text-white font-bold py-3 px-6 rounded-xl"> Mulai</button>
+     </div>
+    </div>
+   </div><!-- Import Menu Screen -->
+   <div id="import-menu" class="min-h-full flex flex-col items-center justify-center p-6 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-lg slide-in">
+     <div class="text-center mb-6">
+      <h2 class="text-2xl font-bold text-gray-800">Pengaturan Soal</h2>
+      <p class="text-gray-500 text-left text-sm mt-2"><b>Format Penulisan:</b><br>1. Susun soal dengan format "Kata=Definisi" per baris.<br>
+	  2. Masukkan minimal 5 pasang soal untuk permainan tunggal.<br>3. Masukkan minimal 10 pasang soal untuk permainan tanding. </p>
+     </div>
+     <div class="mb-4"><label for="import-textarea" class="block text-sm font-semibold text-gray-600 mb-2">Ketik/salin soal pada kolom di bawah ini:</label> <textarea id="import-textarea" rows="8" placeholder="Contoh:
+Sahur=Makan sebelum fajar saat puasa
+Berbuka=Makan setelah matahari terbenam saat puasa
+Tarawih=Salat sunnah pada malam Bulan Ramadan" class="w-full px-4 py-3 rounded-xl border-2 border-green-200 focus:border-green-500 focus:outline-none text-sm font-medium resize-none"></textarea>
+     </div>
+     <div class="bg-yellow-50 rounded-xl p-4 mb-4">
+      <p class="text-sm text-yellow-700 font-small text-center">💡 Catatan:<br>Jika tidak ada soal yang dimasukkan, maka permainan akan menggunakan stok soal yang tersedia.</p>
+     </div>
+     <div class="flex gap-3"><button onclick="goHome()" class="flex-1 bg-gray-200 text-gray-700 font-bold py-3 px-6 rounded-xl hover:bg-gray-300 transition-all">Kembali</button> <button onclick="importVocab()" class="flex-1 btn-success text-white font-bold py-3 px-6 rounded-xl">Simpan</button>
+     </div>
+    </div>
+   </div><!-- Game Screen -->
+   <div id="game-screen" class="min-h-full flex flex-col p-4 hidden"><!-- Game Header -->
+    <div class="bg-white rounded-2xl shadow-lg p-4 mb-4">
+     <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3"><button onclick="goHome()" class="bg-gray-100 hover:bg-gray-200 p-2 rounded-full transition-all">
+        <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg></button>
+       <div>
+        <h2 class="font-bold text-gray-800" id="topic-title">Words Match</h2>
+        <p class="text-sm text-gray-500" id="match-counter">Jumlah Soal Benar: 0/5</p>
+       </div>
+      </div><!-- Player Scores -->
+      <div id="player-scores" class="flex gap-3">
+       <div id="player1-card" class="player-card bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-2 rounded-xl">
+        <p class="text-xs text-center opacity-80">Pemain 1</p>
+        <p class="font-bold text-center" id="player1-score-display">Total Poin: 0</p>
+        <p class="text-xs text-center mt-1" id="player1-combo">🔥 Bonus: 0</p>
+       </div>
+       <div id="player2-card" class="player-card bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-4 py-2 rounded-xl hidden">
+        <p class="text-xs text-center opacity-80">Pemain 2</p>
+        <p class="font-bold" id="player2-score-display">Total Poin: 0</p>
+        <p class="text-xs mt-1" id="player2-combo">🔥 Bonus: 0</p>
+       </div>
+      </div><!-- Hint Button --> <button onclick="showHint()" id="hint-btn" class="hint-bubble px-4 py-2 rounded-xl font-bold text-orange-700 flex items-center gap-2 hover:scale-105 transition-all"> <span>💡</span> <span id="hint-count">Petunjuk: 3</span> </button>
+     </div><!-- Current Turn Indicator (Versus Mode) -->
+     <div id="turn-indicator" class="hidden mt-3 text-center">
+      <p class="font-bold text-lg text-purple-600">🎯 Giliran: <span id="current-turn-name">-</span></p>
+     </div>
+    </div><!-- Hint Display -->
+    <div id="hint-display" class="hidden bg-yellow-100 rounded-2xl p-4 mb-4 text-center">
+     <p class="text-yellow-800 font-medium" id="hint-text"></p>
+    </div><!-- Game Board -->
+    <div class="flex-1 grid grid-cols-2 gap-3 md:gap-4 items-stretch">
+     <div class="bg-white/40 backdrop-blur-sm rounded-2xl md:rounded-3xl p-3 md:p-4 flex flex-col border-2 border-purple-100/50">
+      <h3 class="text-center font-extrabold text-purple-700 mb-3 md:mb-4 text-sm md:text-xl flex items-center justify-center gap-2">
+        <span>📝</span> Daftar Kata
+      </h3>
+      <div id="terms-container" class="flex-1 space-y-2 md:space-y-3"></div>
+     </div>
+     
+     <div class="bg-white/40 backdrop-blur-sm rounded-2xl md:rounded-3xl p-3 md:p-4 flex flex-col border-2 border-cyan-100/50">
+      <h3 class="text-center font-extrabold text-cyan-700 mb-3 md:mb-4 text-sm md:text-xl flex items-center justify-center gap-2">
+        <span>📖</span> Kumpulan Definisi
+      </h3>
+      <div id="definitions-container" class="flex-1 space-y-2 md:space-y-3"></div>
+     </div>
+    </div>
+   </div><!-- Result Screen -->
+   <div id="result-screen" class="min-h-full flex flex-col items-center justify-center p-6 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-md text-center slide-in">
+     <div class="text-6xl mb-4" id="result-emoji">
+      🎉
+     </div>
+     <h2 class="text-3xl font-extrabold text-gray-800 mb-2" id="result-title">Selamat!</h2>
+     <p class="text-gray-600 mb-6" id="result-message">Kamu berhasil menyelesaikan semua soal!</p>
+     <div id="result-scores" class="space-y-3 mb-6"></div>
+     <div id="winner-announcement" class="hidden bg-gradient-to-r from-yellow-400 to-orange-400 rounded-xl p-4 mb-6">
+      <p class="text-white font-bold text-xl">🏆 Pemenang: <span id="winner-name">-</span></p>
+     </div>
+     <div class="flex flex-col gap-3"><button onclick="restartGame()" class="btn-primary text-white font-bold py-3 px-6 rounded-xl text-lg">🔄 Main Lagi</button> <button onclick="goHome()" class="bg-gray-200 text-gray-700 font-bold py-3 px-6 rounded-xl hover:bg-gray-300 transition-all">🏠 Beranda</button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Default vocabulary set - Islamic fasting terms
+    const defaultVocab = [
+      { term: "Sahur", definition: "Makan dan minum sebelum fajar saat berpuasa" },
+      { term: "Berbuka", definition: "Makan setelah matahari terbenam untuk mengakhiri puasa" },
+      { term: "Tarawih", definition: "Salat sunnah yang dilakukan pada malam bulan Ramadan" },
+      { term: "Imsak", definition: "Waktu berhenti makan dan minum menjelang subuh" },
+      { term: "Niat", definition: "Tekad dalam hati untuk melakukan ibadah puasa" },
+      { term: "Fidyah", definition: "Tebusan bagi yang tidak mampu berpuasa karena sakit atau usia lanjut" },
+      { term: "Kafarat", definition: "Denda yang harus dibayar karena melanggar atau membatalkan puasa" },
+      { term: "Itikaf", definition: "Berdiam diri di masjid untuk beribadah pada 10 hari terakhir Ramadan" },
+      { term: "Lailatul Qadar", definition: "Malam kemuliaan yang lebih baik dari seribu bulan" },
+      { term: "Zakat Fitrah", definition: "Zakat yang wajib dikeluarkan pada bulan Ramadan sebelum Idul Fitri" }
+    ];
+    
+    // Game state
+    let gameState = {
+      mode: 'single', // 'single' or 'versus'
+      vocabulary: [...defaultVocab],
+      players: [
+        { name: 'Pemain 1', score: 0 },
+        { name: 'Pemain 2', score: 0 }
+      ],
+      currentPlayer: 0,
+      selectedTerm: null,
+      selectedDefinition: null,
+      matchedPairs: [],
+      hintsRemaining: 3
+    };
+    
+    // Config for SDK
+    const defaultConfig = {
+      game_title: 'Words Match',
+      subtitle: 'Cocokkan kata dengan definisinya, lalu jadilah juara yang sebenarnya!'
+    };
+    
+    let config = { ...defaultConfig };
+    
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = { ...defaultConfig, ...newConfig };
+          updateUI();
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['game_title', cfg.game_title || defaultConfig.game_title],
+          ['subtitle', cfg.subtitle || defaultConfig.subtitle]
+        ])
+      });
+    }
+    
+    function updateUI() {
+      const title = document.getElementById('main-title');
+      const subtitle = document.getElementById('main-subtitle');
+      if (title) title.textContent = config.game_title || defaultConfig.game_title;
+      if (subtitle) subtitle.textContent = config.subtitle || defaultConfig.subtitle;
+    }
+    
+    // Screen navigation
+    function showScreen(screenId) {
+      const screens = ['home-screen', 'player-setup', 'import-menu', 'game-screen', 'result-screen'];
+      screens.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.toggle('hidden', id !== screenId);
+        }
+      });
+    }
+    
+    function goHome() {
+      showScreen('home-screen');
+      resetGame();
+    }
+    
+    function showPlayerSetup(mode) {
+      gameState.mode = mode;
+      const setupIcon = document.getElementById('setup-icon');
+      const setupTitle = document.getElementById('setup-title');
+      const player2Input = document.getElementById('player2-input');
+      
+      if (mode === 'single') {
+        setupIcon.textContent = '👤';
+        setupTitle.textContent = 'Masukkan Namamu';
+        player2Input.classList.add('hidden');
+      } else {
+        setupIcon.textContent = '👥';
+        setupTitle.textContent = 'Masukkan Nama Pemain';
+        player2Input.classList.remove('hidden');
+      }
+      
+      showScreen('player-setup');
+    }
+    
+    function showImportMenu() {
+      showScreen('import-menu');
+    }
+    
+    function importVocab() {
+      const textarea = document.getElementById('import-textarea');
+      const text = textarea.value.trim();
+      
+      if (!text) {
+        showToast('⚠️ Silakan masukkan soal!', 'warning');
+        return;
+      }
+      
+      const lines = text.split('\n').filter(line => line.trim());
+      const newVocab = [];
+      
+      for (const line of lines) {
+        const parts = line.split('=');
+        if (parts.length >= 2) {
+          const term = parts[0].trim();
+          const definition = parts.slice(1).join('=').trim();
+          if (term && definition) {
+            newVocab.push({ term, definition });
+          }
+        }
+      }
+      
+      if (newVocab.length < 3) {
+        showToast('⚠️ Minimal 3 pasang soal diperlukan!', 'warning');
+        return;
+      }
+      
+      gameState.vocabulary = newVocab;
+      showToast('✅ ' + newVocab.length + ' pasang soal berhasil diimpor!', 'success');
+      
+      setTimeout(() => {
+        goHome();
+      }, 1500);
+    }
+    
+    function startGame() {
+      const player1Name = document.getElementById('player1-name').value.trim() || 'Pemain 1';
+      const player2Name = document.getElementById('player2-name').value.trim() || 'Pemain 2';
+      
+      gameState.players[0].name = player1Name;
+      gameState.players[1].name = player2Name;
+      gameState.players[0].score = 0;
+      gameState.players[1].score = 0;
+      gameState.currentPlayer = 0;
+      gameState.matchedPairs = [];
+      gameState.selectedTerm = null;
+      gameState.selectedDefinition = null;
+      gameState.hintsRemaining = 3;
+      
+      // Set vocabulary based on mode: 5 questions for single, 10 for versus
+      if (gameState.mode === 'single') {
+        gameState.vocabulary = defaultVocab.slice(0, 5);
+      } else {
+        gameState.vocabulary = [...defaultVocab];
+      }
+      
+      setupGameBoard();
+      showScreen('game-screen');
+      updateGameUI();
+    }
+    
+    function setupGameBoard() {
+      const termsContainer = document.getElementById('terms-container');
+      const defsContainer = document.getElementById('definitions-container');
+      
+      // Shuffle vocabulary
+      const shuffledTerms = [...gameState.vocabulary].sort(() => Math.random() - 0.5);
+      const shuffledDefs = [...gameState.vocabulary].sort(() => Math.random() - 0.5);
+      
+      // Store shuffled order
+      gameState.shuffledTerms = shuffledTerms;
+      gameState.shuffledDefs = shuffledDefs;
+      
+      // Create term cards
+      termsContainer.innerHTML = '';
+      shuffledTerms.forEach((item, index) => {
+        const card = document.createElement('button');
+        // Tambahan: flex, items-center, justify-center agar teks di tengah secara vertikal & horizontal
+        card.className = 'card-term w-full min-h-[80px] py-3 px-4 rounded-2xl text-white font-bold text-base md:text-lg shadow-md bounce-in flex items-center justify-center text-center leading-tight';
+        card.style.animationDelay = (index * 0.1) + 's';
+        card.textContent = item.term;
+        card.dataset.term = item.term;
+        card.dataset.index = index;
+        card.onclick = () => selectTerm(item.term, card);
+        termsContainer.appendChild(card);
+      });
+      
+      // Create definition cards
+      defsContainer.innerHTML = '';
+      shuffledDefs.forEach((item, index) => {
+        const card = document.createElement('button');
+        // Tambahan: min-h-[80px] agar tinggi kartu sama dengan kartu kata
+        card.className = 'card-definition w-full min-h-[80px] py-3 px-4 rounded-2xl text-white font-semibold text-sm md:text-base shadow-md bounce-in flex items-center justify-center text-center leading-snug';
+        card.style.animationDelay = (index * 0.1 + 0.05) + 's';
+        card.textContent = item.definition;
+        card.dataset.term = item.term;
+        card.dataset.index = index;
+        card.onclick = () => selectDefinition(item.term, card);
+        defsContainer.appendChild(card);
+      });
+    }
+    
+    function updateGameUI() {
+      // Update match counter
+      const matchCounter = document.getElementById('match-counter');
+      matchCounter.textContent = 'Jumlah Soal: ' + gameState.matchedPairs.length + '/' + gameState.vocabulary.length;
+      
+      // Update player scores
+      document.getElementById('player1-card').querySelector('p:first-child').textContent = gameState.players[0].name;
+      document.getElementById('player1-score-display').textContent = 'Total Poin: ' + gameState.players[0].score;
+      
+      // Update combo display
+      if (gameState.mode === 'versus') {
+        const p1Combo = gameState.combo && gameState.combo[0] ? gameState.combo[0] : 0;
+        const p2Combo = gameState.combo && gameState.combo[1] ? gameState.combo[1] : 0;
+        
+        document.getElementById('player1-combo').textContent = p1Combo >= 3 ? '🔥 Combo: ' + p1Combo : '';
+        document.getElementById('player2-combo').textContent = p2Combo >= 3 ? '🔥 Combo: ' + p2Combo : '';
+      }
+      
+      const player2Card = document.getElementById('player2-card');
+      if (gameState.mode === 'versus') {
+        player2Card.classList.remove('hidden');
+        player2Card.querySelector('p:first-child').textContent = gameState.players[1].name;
+        document.getElementById('player2-score-display').textContent = 'Total Poin: ' + gameState.players[1].score;
+        
+        // Show turn indicator
+        document.getElementById('turn-indicator').classList.remove('hidden');
+        document.getElementById('current-turn-name').textContent = gameState.players[gameState.currentPlayer].name;
+        
+        // Highlight active player
+        document.getElementById('player1-card').classList.toggle('active', gameState.currentPlayer === 0);
+        player2Card.classList.toggle('active', gameState.currentPlayer === 1);
+      } else {
+        player2Card.classList.add('hidden');
+        document.getElementById('turn-indicator').classList.add('hidden');
+      }
+      
+      // Update hint count
+      document.getElementById('hint-count').textContent = 'Petunjuk: ' + gameState.hintsRemaining;
+    }
+    
+    function selectTerm(term, card) {
+      if (card.classList.contains('matched') || card.classList.contains('disabled')) return;
+      
+      // Deselect previous term
+      document.querySelectorAll('.card-term.selected').forEach(c => c.classList.remove('selected'));
+      
+      // Select this term
+      card.classList.add('selected');
+      gameState.selectedTerm = term;
+      
+      // Check for match if definition is selected
+      if (gameState.selectedDefinition) {
+        checkMatch();
+      }
+    }
+    
+    function selectDefinition(term, card) {
+      if (card.classList.contains('matched') || card.classList.contains('disabled')) return;
+      
+      // Deselect previous definition
+      document.querySelectorAll('.card-definition.selected').forEach(c => c.classList.remove('selected'));
+      
+      // Select this definition
+      card.classList.add('selected');
+      gameState.selectedDefinition = term;
+      
+      // Check for match if term is selected
+      if (gameState.selectedTerm) {
+        checkMatch();
+      }
+    }
+    
+    function checkMatch() {
+      const termCard = document.querySelector('.card-term.selected');
+      const defCard = document.querySelector('.card-definition.selected');
+      
+      if (!termCard || !defCard) return;
+      
+      // Nonaktifkan semua kartu selama animasi agar tidak bisa diklik
+      document.querySelectorAll('.card-term, .card-definition').forEach(c => c.classList.add('disabled'));
+      
+      const isMatch = gameState.selectedTerm === gameState.selectedDefinition;
+      
+      // Animasi garis penghubung
+      createConnectingLine(termCard, defCard, isMatch);
+      
+      setTimeout(() => {
+        if (isMatch) {
+          // Efek jika benar
+          termCard.classList.add('match-zoom');
+          defCard.classList.add('match-zoom');
+          createSparkleBurst(termCard);
+          createSparkleBurst(defCard);
+          createParticleBurst(termCard);
+          createParticleBurst(defCard);
+          
+          setTimeout(() => {
+            createCheckMark(termCard);
+            createCheckMark(defCard);
+            termCard.classList.add('matched', 'glow-pulse');
+            defCard.classList.add('matched', 'glow-pulse');
+            
+            gameState.matchedPairs.push(gameState.selectedTerm);
+            
+            let points = 10;
+            let bonus = '';
+            
+            if (gameState.mode === 'versus') {
+              if (!gameState.combo) gameState.combo = {0: 0, 1: 0};
+              gameState.combo[gameState.currentPlayer]++;
+              if (gameState.combo[gameState.currentPlayer] >= 3) {
+                points += 5;
+                bonus = ' 🔥 Bonus!';
+              }
+            }
+            
+            if (gameState.matchedPairs.length <= 3) {
+              points += 5;
+              bonus += ' ⚡ Luar Biasa!';
+            }
+            
+            gameState.players[gameState.currentPlayer].score += points;
+            createPointPopup(termCard, '+' + points + bonus);
+            createConfetti();
+            showToast('🎉 Benar! +' + points + ' poin' + bonus, 'success');
+            
+            // PERBAIKAN: Sinkronisasi peralihan giliran
+            if (gameState.mode === 'versus') {
+              setTimeout(() => {
+                gameState.currentPlayer = gameState.currentPlayer === 0 ? 1 : 0;
+                updateGameUI(); // Update bar permainan SEGERA saat variabel berubah
+                showToast('🎯 Giliran ' + gameState.players[gameState.currentPlayer].name, 'info');
+              }, 1200);
+            } else {
+                updateGameUI();
+            }
+            
+            if (gameState.matchedPairs.length === gameState.vocabulary.length) {
+              setTimeout(showResults, 1500);
+            }
+          }, 400);
+        } else {
+          // Efek jika salah
+          termCard.classList.add('wrong');
+          defCard.classList.add('wrong');
+          
+          if (gameState.mode === 'versus') {
+            if (gameState.combo) gameState.combo[gameState.currentPlayer] = 0;
+            gameState.players[gameState.currentPlayer].score = Math.max(0, gameState.players[gameState.currentPlayer].score - 2);
+            createPointPopup(termCard, '-2');
+            showToast('❌ Salah! -2 poin', 'error');
+            
+            // PERBAIKAN: Sinkronisasi peralihan giliran saat salah
+            setTimeout(() => {
+              gameState.currentPlayer = gameState.currentPlayer === 0 ? 1 : 0;
+              updateGameUI(); // Update bar permainan SEGERA
+              showToast('🎯 Giliran ' + gameState.players[gameState.currentPlayer].name, 'info');
+            }, 1200);
+          } else {
+            showToast('❌ Salah!', 'error');
+          }
+          
+          setTimeout(() => {
+            termCard.classList.remove('wrong', 'selected');
+            defCard.classList.remove('wrong', 'selected');
+          }, 500);
+        }
+        
+        // Reset pilihan
+        gameState.selectedTerm = null;
+        gameState.selectedDefinition = null;
+        
+        // Aktifkan kembali kartu yang belum cocok
+        setTimeout(() => {
+          document.querySelectorAll('.card-term, .card-definition').forEach(c => {
+            if (!c.classList.contains('matched')) {
+              c.classList.remove('disabled');
+            }
+          });
+          // updateGameUI() di sini dihapus karena sudah dipindah ke dalam logika giliran di atas
+        }, 1400);
+      }, 800);
+    }
+    
+    function showHint() {
+      if (gameState.hintsRemaining <= 0) {
+        showToast('⚠️ Petunjuk sudah habis!', 'warning');
+        return;
+      }
+      
+      // Find an unmatched pair
+      const unmatchedTerms = gameState.vocabulary.filter(v => !gameState.matchedPairs.includes(v.term));
+      if (unmatchedTerms.length === 0) return;
+      
+      const randomPair = unmatchedTerms[Math.floor(Math.random() * unmatchedTerms.length)];
+      
+      gameState.hintsRemaining--;
+      
+      // Deduct 3 points in versus mode for using hint
+      if (gameState.mode === 'versus') {
+        gameState.players[gameState.currentPlayer].score = Math.max(0, gameState.players[gameState.currentPlayer].score - 3);
+        showToast('💡 Petunjuk digunakan! -3 poin', 'warning');
+      }
+      
+      // Show hint
+      const hintDisplay = document.getElementById('hint-display');
+      const hintText = document.getElementById('hint-text');
+      hintText.textContent = '💡 "' + randomPair.term + '" → Huruf pertama definisi: "' + randomPair.definition.charAt(0) + '..."';
+      hintDisplay.classList.remove('hidden');
+      
+      // Highlight the term temporarily
+      const termCards = document.querySelectorAll('.card-term');
+      termCards.forEach(card => {
+        if (card.dataset.term === randomPair.term && !card.classList.contains('matched')) {
+          card.classList.add('pulse-glow');
+          setTimeout(() => card.classList.remove('pulse-glow'), 3000);
+        }
+      });
+      
+      // Hide hint after 5 seconds
+      setTimeout(() => {
+        hintDisplay.classList.add('hidden');
+      }, 5000);
+      
+      updateGameUI();
+    }
+    
+    function showResults() {
+      showScreen('result-screen');
+      
+      const resultScores = document.getElementById('result-scores');
+      const winnerAnnouncement = document.getElementById('winner-announcement');
+      const resultEmoji = document.getElementById('result-emoji');
+      const resultTitle = document.getElementById('result-title');
+      const resultMessage = document.getElementById('result-message');
+      
+      resultScores.innerHTML = '';
+      
+      // Single player result
+      if (gameState.mode === 'single') {
+        const score = gameState.players[0].score;
+        resultEmoji.textContent = score >= 40 ? '🏆' : score >= 20 ? '⭐' : '👍';
+        resultTitle.textContent = score >= 40 ? 'Luar Biasa!' : score >= 20 ? 'Hebat!' : 'Bagus!';
+        resultMessage.textContent = gameState.players[0].name + ' mendapat ' + score + ' poin!';
+        
+        const starCount = Math.min(Math.floor(score / 10), 5);
+        const stars = '⭐'.repeat(starCount) || '⭐';
+        
+        resultScores.innerHTML = `
+          <div class="bg-gradient-to-r from-purple-100 to-pink-100 rounded-xl p-4">
+            <p class="text-2xl star mb-2">${stars}</p>
+            <p class="font-bold text-gray-800">${gameState.players[0].name}</p>
+            <p class="text-3xl font-extrabold text-purple-600">${score} Poin</p>
+          </div>
+        `;
+        
+        winnerAnnouncement.classList.add('hidden');
+      } else {
+        // Versus mode result
+        const p1Score = gameState.players[0].score;
+        const p2Score = gameState.players[1].score;
+        
+        resultScores.innerHTML = `
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-gradient-to-r from-purple-100 to-pink-100 rounded-xl p-4 ${p1Score > p2Score ? 'ring-4 ring-yellow-400' : ''}">
+              <p class="font-bold text-gray-800">${gameState.players[0].name}</p>
+              <p class="text-2xl font-extrabold text-purple-600">${p1Score}</p>
+            </div>
+            <div class="bg-gradient-to-r from-blue-100 to-cyan-100 rounded-xl p-4 ${p2Score > p1Score ? 'ring-4 ring-yellow-400' : ''}">
+              <p class="font-bold text-gray-800">${gameState.players[1].name}</p>
+              <p class="text-2xl font-extrabold text-cyan-600">${p2Score}</p>
+            </div>
+          </div>
+        `;
+        
+        if (p1Score === p2Score) {
+          resultEmoji.textContent = '🤝';
+          resultTitle.textContent = 'Seri!';
+          resultMessage.textContent = 'Kalian sama-sama hebat!';
+          winnerAnnouncement.classList.add('hidden');
+        } else {
+          const winner = p1Score > p2Score ? gameState.players[0] : gameState.players[1];
+          resultEmoji.textContent = '🏆';
+          resultTitle.textContent = 'Ada Pemenang!';
+          resultMessage.textContent = 'Selamat kepada pemenang!';
+          document.getElementById('winner-name').textContent = winner.name;
+          winnerAnnouncement.classList.remove('hidden');
+        }
+      }
+      
+      createConfetti();
+    }
+    
+    function restartGame() {
+      startGame();
+    }
+    
+    function resetGame() {
+      gameState.matchedPairs = [];
+      gameState.selectedTerm = null;
+      gameState.selectedDefinition = null;
+      gameState.hintsRemaining = 3;
+      gameState.currentPlayer = 0;
+      gameState.players[0].score = 0;
+      gameState.players[1].score = 0;
+    }
+    
+    // Toast notification
+    function showToast(message, type = 'info') {
+      // 1. Hapus toast & overlay lama jika masih ada
+      const existingWrapper = document.querySelector('.toast-wrapper');
+      if (existingWrapper) existingWrapper.remove();
+
+      // 2. Buat Wrapper (Wadah) selayar penuh untuk centering
+      const wrapper = document.createElement('div');
+      // Wadah ini menutupi seluruh layar tapi tidak menghalangi klik (pointer-events-none)
+      wrapper.className = 'toast-wrapper fixed inset-0 flex items-center justify-center z-[100] pointer-events-none p-4';
+      
+      // 3. Buat Overlay (Latar belakang gelap tipis)
+      const overlay = document.createElement('div');
+      overlay.className = 'fixed inset-0 bg-black/30 backdrop-blur-[2px] transition-opacity duration-300';
+      wrapper.appendChild(overlay);
+
+      // 4. Buat Elemen Toast
+      const toast = document.createElement('div');
+      // pointer-events-auto agar toast tetap bisa merespon sentuhan jika perlu
+      toast.className = 'relative z-[101] px-8 py-5 rounded-3xl font-black text-white shadow-2xl text-center min-w-[280px] max-w-[90%] slide-in pointer-events-auto border-4 border-white/20';
+      
+      // Pilih warna berdasarkan tipe
+      switch (type) {
+        case 'success':
+          toast.style.background = 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)';
+          break;
+        case 'error':
+          toast.style.background = 'linear-gradient(135deg, #eb3349 0%, #f45c43 100%)';
+          break;
+        default: // info/giliran
+          toast.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+      }
+      
+      toast.innerHTML = `<div class="text-2xl mb-1">${message.split('!')[0]}!</div><div class="text-sm opacity-90 font-bold">${message.split('!')[1] || ''}</div>`;
+      if (!message.includes('!')) toast.textContent = message;
+
+      wrapper.appendChild(toast);
+      document.body.appendChild(wrapper);
+
+      // 5. Animasi Hilang
+      setTimeout(() => {
+        wrapper.style.opacity = '0';
+        wrapper.style.transition = 'opacity 0.4s ease';
+        setTimeout(() => wrapper.remove(), 400);
+      }, 2000);
+    }
+    
+    // Connecting line animation
+    function createConnectingLine(card1, card2, isCorrect) {
+      const rect1 = card1.getBoundingClientRect();
+      const rect2 = card2.getBoundingClientRect();
+      
+      const x1 = rect1.right;
+      const y1 = rect1.top + rect1.height / 2;
+      const x2 = rect2.left;
+      const y2 = rect2.top + rect2.height / 2;
+      
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.style.position = 'fixed';
+      svg.style.top = '0';
+      svg.style.left = '0';
+      svg.style.width = '100%';
+      svg.style.height = '100%';
+      svg.style.pointerEvents = 'none';
+      svg.style.zIndex = '999';
+      
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1);
+      line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2);
+      line.setAttribute('y2', y2);
+      line.setAttribute('stroke', isCorrect ? '#38ef7d' : '#f45c43');
+      line.setAttribute('stroke-width', '4');
+      line.setAttribute('stroke-dasharray', '1000');
+      line.setAttribute('stroke-dashoffset', '1000');
+      line.setAttribute('stroke-linecap', 'round');
+      
+      svg.appendChild(line);
+      document.body.appendChild(svg);
+      
+      // Animate line
+      setTimeout(() => {
+        line.style.transition = 'stroke-dashoffset 0.6s ease-out';
+        line.setAttribute('stroke-dashoffset', '0');
+      }, 10);
+      
+      // Add pulse rings at connection points
+      if (isCorrect) {
+        createPulseRing(x1, y1);
+        createPulseRing(x2, y2);
+      }
+      
+      // Remove after animation
+      setTimeout(() => {
+        svg.remove();
+      }, 1000);
+    }
+    
+    function createPulseRing(x, y) {
+      const ring = document.createElement('div');
+      ring.style.position = 'fixed';
+      ring.style.left = (x - 20) + 'px';
+      ring.style.top = (y - 20) + 'px';
+      ring.style.width = '40px';
+      ring.style.height = '40px';
+      ring.style.borderRadius = '50%';
+      ring.style.border = '3px solid #38ef7d';
+      ring.style.pointerEvents = 'none';
+      ring.style.zIndex = '998';
+      ring.style.animation = 'pulse-ring 0.6s ease-out';
+      
+      document.body.appendChild(ring);
+      
+      setTimeout(() => ring.remove(), 600);
+    }
+    
+    function createPointPopup(card, text) {
+      const rect = card.getBoundingClientRect();
+      const popup = document.createElement('div');
+      
+      popup.style.position = 'fixed';
+      popup.style.left = (rect.left + rect.width / 2) + 'px';
+      popup.style.top = (rect.top + rect.height / 2) + 'px';
+      popup.style.transform = 'translate(-50%, -50%)';
+      popup.style.fontSize = '24px';
+      popup.style.fontWeight = 'bold';
+      popup.style.color = text.startsWith('+') ? '#38ef7d' : '#f45c43';
+      popup.style.textShadow = '0 2px 10px rgba(0,0,0,0.3)';
+      popup.style.pointerEvents = 'none';
+      popup.style.zIndex = '1000';
+      popup.style.animation = 'point-popup 1s ease-out forwards';
+      popup.textContent = text;
+      
+      document.body.appendChild(popup);
+      
+      setTimeout(() => popup.remove(), 1000);
+    }
+    
+    // Create sparkle burst effect
+    function createSparkleBurst(card) {
+      const rect = card.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      
+      // Create multiple sparkle elements
+      for (let i = 0; i < 8; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.style.position = 'fixed';
+        sparkle.style.left = centerX + 'px';
+        sparkle.style.top = centerY + 'px';
+        sparkle.style.width = '8px';
+        sparkle.style.height = '8px';
+        sparkle.style.background = '#fbbf24';
+        sparkle.style.borderRadius = '50%';
+        sparkle.style.pointerEvents = 'none';
+        sparkle.style.zIndex = '1000';
+        sparkle.style.animation = 'sparkle-burst 0.8s ease-out forwards';
+        sparkle.style.animationDelay = (i * 0.05) + 's';
+        sparkle.style.boxShadow = '0 0 10px #fbbf24';
+        
+        document.body.appendChild(sparkle);
+        
+        setTimeout(() => sparkle.remove(), 1000);
+      }
+    }
+    
+    // Create particle burst effect
+    function createParticleBurst(card) {
+      const rect = card.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      
+      const colors = ['#38ef7d', '#43e97b', '#11998e', '#fbbf24', '#f59e0b'];
+      const particleCount = 12;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const angle = (360 / particleCount) * i;
+        const distance = 80 + Math.random() * 40;
+        const rad = angle * Math.PI / 180;
+        const x = Math.cos(rad) * distance;
+        const y = Math.sin(rad) * distance;
+        
+        const particle = document.createElement('div');
+        particle.style.position = 'fixed';
+        particle.style.left = centerX + 'px';
+        particle.style.top = centerY + 'px';
+        particle.style.width = '12px';
+        particle.style.height = '12px';
+        particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+        particle.style.borderRadius = Math.random() > 0.5 ? '50%' : '3px';
+        particle.style.pointerEvents = 'none';
+        particle.style.zIndex = '999';
+        particle.style.setProperty('--x', x + 'px');
+        particle.style.setProperty('--y', y + 'px');
+        particle.style.animation = 'particle-burst 0.6s ease-out forwards';
+        particle.style.boxShadow = '0 0 8px rgba(56, 239, 125, 0.6)';
+        
+        document.body.appendChild(particle);
+        
+        setTimeout(() => particle.remove(), 600);
+      }
+    }
+    
+    // Create check mark animation on card
+    function createCheckMark(card) {
+      const rect = card.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.style.position = 'fixed';
+      svg.style.left = (centerX - 30) + 'px';
+      svg.style.top = (centerY - 30) + 'px';
+      svg.style.width = '60px';
+      svg.style.height = '60px';
+      svg.style.pointerEvents = 'none';
+      svg.style.zIndex = '1001';
+      
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', '30');
+      circle.setAttribute('cy', '30');
+      circle.setAttribute('r', '28');
+      circle.setAttribute('fill', '#38ef7d');
+      circle.setAttribute('opacity', '0.9');
+      
+      const checkPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      checkPath.setAttribute('d', 'M 12 30 L 24 42 L 48 18');
+      checkPath.setAttribute('stroke', '#ffffff');
+      checkPath.setAttribute('stroke-width', '4');
+      checkPath.setAttribute('fill', 'none');
+      checkPath.setAttribute('stroke-linecap', 'round');
+      checkPath.setAttribute('stroke-linejoin', 'round');
+      checkPath.setAttribute('stroke-dasharray', '100');
+      checkPath.setAttribute('stroke-dashoffset', '100');
+      checkPath.style.animation = 'check-mark 0.5s ease-out forwards';
+      
+      svg.appendChild(circle);
+      svg.appendChild(checkPath);
+      document.body.appendChild(svg);
+      
+      setTimeout(() => {
+        svg.style.transition = 'opacity 0.3s ease-out';
+        svg.style.opacity = '0';
+        setTimeout(() => svg.remove(), 300);
+      }, 800);
+    }
+    
+    // Confetti effect
+    function createConfetti() {
+      const colors = ['#667eea', '#f093fb', '#4facfe', '#43e97b', '#fbbf24', '#f45c43'];
+      
+      for (let i = 0; i < 50; i++) {
+        setTimeout(() => {
+          const confetti = document.createElement('div');
+          confetti.className = 'confetti';
+          confetti.style.left = Math.random() * 100 + '%';
+          confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+          document.body.appendChild(confetti);
+          
+          setTimeout(() => confetti.remove(), 3000);
+        }, i * 30);
+      }
+    }
+    
+    // Initialize
+    updateUI();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9bb1fe0b4163e9c8',t:'MTc2Nzk0MTM0Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
