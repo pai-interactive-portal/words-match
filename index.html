@@ -415,6 +415,8 @@ Tarawih=Salat sunnah pada malam Bulan Ramadan" class="w-full px-4 py-3 rounded-x
       { term: "Zakat Fitrah", definition: "Zakat yang wajib dikeluarkan pada bulan Ramadan sebelum Idul Fitri" }
     ];
     
+	let activeVocab = [...defaultVocab];
+	
     // Game state
     let gameState = {
       mode: 'single', // 'single' or 'versus'
@@ -533,7 +535,7 @@ Tarawih=Salat sunnah pada malam Bulan Ramadan" class="w-full px-4 py-3 rounded-x
         return;
       }
       
-      gameState.vocabulary = newVocab;
+	  activeVocab = newVocab;
       showToast('✅ ' + newVocab.length + ' pasang soal berhasil diimpor!', 'success');
       
       setTimeout(() => {
@@ -555,11 +557,11 @@ Tarawih=Salat sunnah pada malam Bulan Ramadan" class="w-full px-4 py-3 rounded-x
       gameState.selectedDefinition = null;
       gameState.hintsRemaining = 3;
       
-      // Set vocabulary based on mode: 5 questions for single, 10 for versus
-      if (gameState.mode === 'single') {
-        gameState.vocabulary = defaultVocab.slice(0, 5);
+      // Set vocabulary based on mode: 5 questions for single, 10 or all for versus
+	  if (gameState.mode === 'single') {
+         gameState.vocabulary = activeVocab.slice(0, 5);
       } else {
-        gameState.vocabulary = [...defaultVocab];
+         gameState.vocabulary = [...activeVocab];
       }
       
       setupGameBoard();
